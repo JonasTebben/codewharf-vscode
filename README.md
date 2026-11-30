@@ -6,6 +6,10 @@ All your local projects in one VS Code tab: nested groups, favorites, the git st
 
 This is the VS Code version of [CodeWharf](https://github.com/JonasTebben/codewharf), a native macOS launcher. It uses the same `library.json` format, so you can move your library between the two.
 
+## Install
+
+Download `codewharf-0.1.0.vsix` from the [latest release](https://github.com/JonasTebben/codewharf-vscode/releases/latest), then in VS Code run **Extensions: Install from VSIX…** and pick the file (or `code --install-extension codewharf-0.1.0.vsix`).
+
 ## Getting started
 
 1. Open a new window without a folder (or run **CodeWharf: Open Project Launcher**, or click **CodeWharf** in the status bar).
