@@ -1,0 +1,74 @@
+// Git commands, ported from the macOS app's LauncherCore/Git.swift. No `vscode` import.
+import { execFile } from 'node:child_process';
+import { existsSync, promises as fs } from 'node:fs';
+import { join } from 'node:path';
+
+export interface GitInfo { date: number; hash: string; subject: string } // date: seconds since 1970
+
+/** Parses `git log -1 --format=%ct%x09%h%x09%s`. */
+export function parseLog(output: string): GitInfo | undefined {
+  const t = output.trim(), i = t.indexOf('\t');
+  if (i < 0) return undefined;
+  const date = Number(t.slice(0, i));
+  if (!t.slice(0, i) || !Number.isFinite(date)) return undefined;
+  const rest = t.slice(i + 1), j = rest.indexOf('\t');
+  return j < 0 ? { date, hash: rest, subject: '' } : { date, hash: rest.slice(0, j), subject: rest.slice(j + 1) };
+}
+
+/** Resolves with exit status and combined output; never prompts for credentials. */
+export function run(args: string[], cwd: string): Promise<{ status: number; output: string }> {
+  return new Promise(resolve => {
+    execFile('git', ['-C', cwd, ...args],
+      { env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, timeout: 120_000, maxBuffer: 4 << 20 },
+      (err, stdout, stderr) => resolve({
+        status: err ? (typeof err.code === 'number' ? err.code : 1) : 0,
+        output: (stdout + stderr).trim() || (err?.message ?? ''),
+      }));
+  });
+}
+
+/** undefined when the folder is not a git repo or has no commits. */
+export async function lastCommit(path: string): Promise<GitInfo | undefined> {
+  const r = await run(['log', '-1', '--format=%ct%x09%h%x09%s'], path);
+  return r.status === 0 ? parseLog(r.output) : undefined;
+}
+
+/** Commits on the upstream branch that are not local yet; undefined without an upstream. */
+export async function behind(path: string): Promise<number | undefined> {
+  const r = await run(['rev-list', '--count', 'HEAD..@{u}'], path);
+  const n = Number(r.output);
+  return r.status === 0 && r.output !== '' && Number.isInteger(n) ? n : undefined;
+}
+
+async function mustSucceed(args: string[], path: string): Promise<void> {
+  const r = await run(args, path);
+  if (r.status !== 0) throw new Error(r.output || `git ${args[0]} failed`);
+}
+
+/** Fast-forward only by default, so a one-click pull never creates merge commits. Throws git's message. */
+export const pull = (path: string, rebase: boolean) => mustSucceed(['pull', rebase ? '--rebase' : '--ff-only'], path);
+export const fetch = (path: string) => mustSucceed(['fetch', '--quiet'], path);
+
+/** `.git` is a folder in normal clones and a file in worktrees and submodules. */
+export const isRepo = (path: string) => existsSync(join(path, '.git'));
+
+/** Git repos below a folder that is not a repo itself, up to `maxDepth` levels, not descending into repos,
+ *  hidden folders or node_modules. Empty when `path` is a repo. */
+export async function subprojects(path: string, maxDepth = 4): Promise<string[]> {
+  if (isRepo(path) || maxDepth <= 0) return [];
+  let entries;
+  try { entries = await fs.readdir(path, { withFileTypes: true }); } catch { return []; }
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const dirs = entries.filter(e => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
+    .map(e => e.name).sort(collator.compare).map(n => join(path, n));
+  const out: string[] = [];
+  for (const d of dirs) out.push(...(isRepo(d) ? [d] : await subprojects(d, maxDepth - 1)));
+  return out;
+}
+
+/** Runs `fn` over `items` with at most `limit` in flight. */
+export async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  const worker = async () => { while (next < items.length) await fn(items[next++]); };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}

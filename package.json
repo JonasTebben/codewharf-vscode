@@ -1,0 +1,144 @@
+{
+  "name": "codewharf",
+  "displayName": "CodeWharf",
+  "description": "All your local projects in one VS Code tab: nested groups, favorites, git status, one-click pull and open.",
+  "version": "0.1.0",
+  "publisher": "JonasTebben",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JonasTebben/codewharf-vscode"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other",
+    "SCM Providers"
+  ],
+  "keywords": [
+    "projects",
+    "project manager",
+    "launcher",
+    "git",
+    "workspace",
+    "favorites",
+    "dashboard"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codewharf.open",
+        "title": "Open Project Launcher",
+        "category": "CodeWharf",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "codewharf.newGroup",
+        "title": "New Group…",
+        "category": "CodeWharf",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "codewharf.addProjects",
+        "title": "Add Projects…",
+        "category": "CodeWharf",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codewharf.fetchAll",
+        "title": "Fetch All Projects",
+        "category": "CodeWharf",
+        "icon": "$(repo-fetch)"
+      },
+      {
+        "command": "codewharf.toggleHidden",
+        "title": "Show/Hide Hidden Groups and Projects",
+        "category": "CodeWharf",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "codewharf.importFromMac",
+        "title": "Import Library from macOS App",
+        "category": "CodeWharf",
+        "icon": "$(cloud-download)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "codewharf.importFromMac",
+          "when": "isMac"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CodeWharf",
+      "properties": {
+        "codewharf.openOnStartup": {
+          "type": "string",
+          "enum": [
+            "whenNoFolderOpen",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Open CodeWharf when a window starts without a folder.",
+            "Open CodeWharf in every new window.",
+            "Only open it with the command or the status bar item."
+          ],
+          "default": "whenNoFolderOpen",
+          "markdownDescription": "When the CodeWharf tab opens by itself. With `whenNoFolderOpen` it works like a start page: new empty windows show your projects, windows with a folder stay as they are. You can always open it with **CodeWharf: Open Project Launcher** or the status bar item.",
+          "order": 1
+        },
+        "codewharf.openInNewWindow": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Open in this window if it has no folder open, otherwise in a new window.",
+            "Always open projects in a new window.",
+            "Always open projects in this window."
+          ],
+          "default": "auto",
+          "markdownDescription": "Where a project opens when you click its tile. `auto` reuses an empty window and keeps a window that already has a folder. **Cmd+click** (macOS) or **Ctrl+click** always opens a new window.",
+          "order": 2
+        },
+        "codewharf.pullRebase": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "How the **Pull** button updates a project. Off: `git pull --ff-only`, which never creates merge commits and stops if the branches diverged. On: `git pull --rebase`, which replays your local commits on top of the remote ones.",
+          "order": 3
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "tsc -p . && node --test out/test/*.test.js",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.100.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.8.0"
+  },
+  "homepage": "https://github.com/JonasTebben/codewharf-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/JonasTebben/codewharf-vscode/issues"
+  },
+  "galleryBanner": {
+    "color": "#0b2a4a",
+    "theme": "dark"
+  }
+}
