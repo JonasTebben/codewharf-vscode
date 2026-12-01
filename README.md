@@ -64,6 +64,7 @@ The **⋯** button on a tile or a group header opens all its actions.
 | `codewharf.openOnStartup` | `whenNoFolderOpen` | `whenNoFolderOpen` (like a start page), `always` or `never`. |
 | `codewharf.openInNewWindow` | `auto` | `auto` (reuse an empty window), `always` or `never`. Cmd/Ctrl+click always opens a new window. |
 | `codewharf.pullRebase` | `false` | Pull with `--rebase` instead of `--ff-only`. |
+| `codewharf.tileSize` | `medium` | Size of the tiles and type icons: `tiny`, `small`, `medium` or `large`. |
 
 ## Data
 
@@ -75,7 +76,7 @@ No telemetry. The only commands CodeWharf runs are `git log`, `git rev-list`, `g
 
 ## Differences to the macOS app
 
-Not included: drag & drop (use *Move Earlier/Later* and *Move to Group…*), custom icons, list view and tile sizes, themes, auto-update, per-project editor choice, creating subgroups from folder structure when adding, and reordering groups.
+Not included: drag & drop (use *Move Earlier/Later* and *Move to Group…*), custom icons, list view, themes, auto-update, per-project editor choice, creating subgroups from folder structure when adding, and reordering groups.
 
 ## Development
 
@@ -83,10 +84,11 @@ Not included: drag & drop (use *Move Earlier/Later* and *Move to Group…*), cus
 npm install
 npm run compile   # TypeScript to out/
 npm test          # node:test for the logic in src/library.ts, src/storage.ts, src/git.ts
-npx @vscode/vsce package
+npm run package         # build codewharf-<version>.vsix
+npm run install-local   # build the .vsix and install it into VS Code (needs `code` in PATH)
 ```
 
-To try it, run `code --extensionDevelopmentPath=.` or install the `.vsix` with *Extensions: Install from VSIX…*.
+To try it without installing, run `code --extensionDevelopmentPath=.`.
 
 ## License
 

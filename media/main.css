@@ -1,6 +1,7 @@
 :root {
   --gap: 12px;
   --radius: 10px;
+  --s: 1; /* tile scale, set by the codewharf.tileSize setting */
   --muted: var(--vscode-descriptionForeground);
   --line: var(--vscode-widget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.25)));
   --card: var(--vscode-editorWidget-background, var(--vscode-sideBar-background));
@@ -88,10 +89,13 @@ button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-off
 .sort { font-size: 0.9em; }
 
 /* ---- Tiles ---- */
+body[data-size="tiny"] { --s: 0.6; }
+body[data-size="small"] { --s: 0.75; }
+body[data-size="large"] { --s: 1.25; }
 .tiles {
   list-style: none; margin: 12px 0 0; padding: 0;
   display: grid; gap: var(--gap);
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(150px, calc(176px * var(--s))), 1fr) /* floor: commit line needs ~150px */);
 }
 .tile {
   position: relative;
@@ -124,9 +128,9 @@ button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-off
 /* Type icon: coloured rounded square like the macOS app. */
 .type {
   position: relative;
-  width: 52px; height: 52px; border-radius: 12px; flex: none;
+  width: calc(52px * var(--s)); height: calc(52px * var(--s)); border-radius: calc(12px * var(--s)); flex: none;
   display: grid; place-items: center;
-  font-weight: 800; font-size: 17px; letter-spacing: -0.02em;
+  font-weight: 800; font-size: calc(17px * var(--s)); letter-spacing: -0.02em;
   color: #fff;
   background-image: linear-gradient(rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.08));
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -139,19 +143,19 @@ button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-off
 .t-rust { background-color: #40332e; }
 .t-go { background-color: #00add9; }
 .t-elixir { background-color: #4a2b66; }
-.t-godot { background-color: #478cbf; font-size: 13px; }
+.t-godot { background-color: #478cbf; font-size: calc(13px * var(--s)); }
 .t-csharp { background-color: #692687; }
 .t-python { background-color: #3673a6; color: #ffd945; }
 .t-php { background-color: #787ab3; }
 .t-ruby { background-color: #cc1a1a; }
 .t-folder { background: none; box-shadow: none; color: var(--muted); }
-.t-folder .icon svg { width: 40px; height: 40px; stroke-width: 1.1; }
+.t-folder .icon svg { width: calc(40px * var(--s)); height: calc(40px * var(--s)); stroke-width: 1.1; }
 .star { position: absolute; top: -6px; right: -6px; color: var(--vscode-charts-yellow, #e2c03a); }
 .star svg { fill: currentColor; stroke: var(--vscode-editor-background); stroke-width: 1; }
 
 .commit { width: 100%; text-align: center; font-size: 0.85em; color: var(--muted); line-height: 1.45; }
 .commit.muted { font-style: italic; }
-.when { display: flex; justify-content: center; align-items: center; gap: 5px; white-space: nowrap; }
+.when { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; white-space: nowrap; }
 .when code { font-family: var(--vscode-editor-font-family); font-size: 0.95em; }
 .dot { opacity: 0.6; }
 .subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -113,6 +113,7 @@ function group(/** @type {any} */ n) {
 }
 
 function render(/** @type {any} */ s) {
+  document.body.dataset.size = s.tileSize;
   const focused = document.activeElement?.getAttribute('data-key');
   const fav = s.favorites;
   root.replaceChildren(...[

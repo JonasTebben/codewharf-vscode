@@ -32,7 +32,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('codewharf.importFromMac', () => guard(importFromMac)),
     vscode.commands.registerCommand('codewharf.newGroup', () => guard(newGroup)),
     vscode.commands.registerCommand('codewharf.addProjects', () => guard(() => addProjects(undefined))),
-    vscode.commands.registerCommand('codewharf.toggleHidden', () => guard(() => mutate(l => { l.showHidden = !l.showHidden; }))));
+    vscode.commands.registerCommand('codewharf.toggleHidden', () => guard(() => mutate(l => { l.showHidden = !l.showHidden; }))),
+    vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('codewharf.tileSize')) render(); }));
   const mode = cfg().get<string>('openOnStartup', 'whenNoFolderOpen');
   if (mode === 'always' || (mode === 'whenNoFolderOpen' && !vscode.workspace.workspaceFolders?.length)) openPanel();
 }
@@ -97,7 +98,7 @@ function render(): void {
   void panel.webview.postMessage({
     type: 'state',
     state: {
-      showHidden: lib.showHidden, hasHidden: L.hasHidden(lib), fetching,
+      tileSize: cfg().get<string>('tileSize', 'medium'), showHidden: lib.showHidden, hasHidden: L.hasHidden(lib), fetching,
       favorites: { sort: lib.favoritesSort, collapsed: lib.favoritesCollapsed, projects: L.visible(lib, L.favorites(lib)).map(proj) },
       groups: L.tree(lib).map(node),
     },
