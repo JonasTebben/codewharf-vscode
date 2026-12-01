@@ -86,6 +86,7 @@ npm run compile   # TypeScript to out/
 npm test          # node:test for the logic in src/library.ts, src/storage.ts, src/git.ts
 npm run package         # build codewharf-<version>.vsix
 npm run install-local   # build the .vsix and install it into VS Code (needs `code` in PATH)
+npm run publish-marketplace   # test, then publish the version in package.json (needs `npx vsce login JonasTebben` once)
 ```
 
 To try it without installing, run `code --extensionDevelopmentPath=.`.
