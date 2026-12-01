@@ -125,12 +125,14 @@
     "compile": "tsc -p .",
     "watch": "tsc -watch -p .",
     "test": "tsc -p . && node --test out/test/*.test.js",
+    "package": "vsce package --no-dependencies",
+    "install-local": "npm run package && code --install-extension codewharf-$npm_package_version.vsix --force",
     "vscode:prepublish": "npm run compile"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "~1.100.0",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "4.1.1",
     "typescript": "^5.8.0"
   },
   "homepage": "https://github.com/JonasTebben/codewharf-vscode#readme",
