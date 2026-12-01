@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- New setting `codewharf.tileSize` (`tiny`, `small`, `medium`, `large`) to make tiles and type icons smaller or larger.
+- The commit line on a tile wraps instead of overflowing on narrow tiles.
+
 ## 0.1.0
 
 First version.
