@@ -88,7 +88,7 @@
             "never"
           ],
           "enumDescriptions": [
-            "Open CodeWharf when a window starts without a folder.",
+            "Open CodeWharf when a window starts empty (no folder, no open files).",
             "Open CodeWharf in every new window.",
             "Only open it with the command or the status bar item."
           ],

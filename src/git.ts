@@ -19,7 +19,8 @@ export function parseLog(output: string): GitInfo | undefined {
 export function run(args: string[], cwd: string): Promise<{ status: number; output: string }> {
   return new Promise(resolve => {
     execFile('git', ['-C', cwd, ...args],
-      { env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, timeout: 120_000, maxBuffer: 4 << 20 },
+      // GCM_INTERACTIVE: Git Credential Manager opens GUI sign-in dialogs otherwise
+      { env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' }, timeout: 120_000, maxBuffer: 4 << 20 },
       (err, stdout, stderr) => resolve({
         status: err ? (typeof err.code === 'number' ? err.code : 1) : 0,
         output: (stdout + stderr).trim() || (err?.message ?? ''),

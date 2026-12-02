@@ -26,7 +26,7 @@ On macOS you can instead run **CodeWharf: Import Library from macOS App** to tak
 
 ### Open
 - **One click opens the project**: in this window if it has no folder open, otherwise in a new window (`codewharf.openInNewWindow`).
-- **Start page**: the tab opens by itself in new empty windows (`codewharf.openOnStartup`).
+- **Start page**: the tab opens by itself in new empty windows (no folder, no open files) (`codewharf.openOnStartup`).
 
 ### Git
 - **Pull** per project. It turns blue when new commits are waiting. `--ff-only` by default, so it never creates merge commits; `--rebase` in the settings.
@@ -61,7 +61,7 @@ The **⋯** button on a tile or a group header opens all its actions.
 
 | Setting | Default | |
 |---|---|---|
-| `codewharf.openOnStartup` | `whenNoFolderOpen` | `whenNoFolderOpen` (like a start page), `always` or `never`. |
+| `codewharf.openOnStartup` | `whenNoFolderOpen` | `whenNoFolderOpen` (like a start page, skipped when a file is open), `always` or `never`. |
 | `codewharf.openInNewWindow` | `auto` | `auto` (reuse an empty window), `always` or `never`. Cmd/Ctrl+click always opens a new window. |
 | `codewharf.pullRebase` | `false` | Pull with `--rebase` instead of `--ff-only`. |
 | `codewharf.tileSize` | `medium` | Size of the tiles and type icons: `tiny`, `small`, `medium` or `large`. |

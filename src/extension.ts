@@ -35,7 +35,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('codewharf.toggleHidden', () => guard(() => mutate(l => { l.showHidden = !l.showHidden; }))),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('codewharf.tileSize')) render(); }));
   const mode = cfg().get<string>('openOnStartup', 'whenNoFolderOpen');
-  if (mode === 'always' || (mode === 'whenNoFolderOpen' && !vscode.workspace.workspaceFolders?.length)) openPanel();
+  const emptyWindow = !vscode.workspace.workspaceFolders?.length && !vscode.window.tabGroups.all.some(g => g.tabs.length);
+  if (mode === 'always' || (mode === 'whenNoFolderOpen' && emptyWindow)) openPanel();
 }
 
 export function deactivate(): void {}
