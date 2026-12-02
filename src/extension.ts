@@ -6,7 +6,7 @@ import * as L from './library';
 import * as git from './git';
 import { loadLibrary, readLibrary, saveLibrary } from './storage';
 
-interface Status extends git.GitInfo { behind?: number }
+type Status = git.GitInfo & git.BranchInfo;
 
 let file: string;
 let lib: L.Library;
@@ -28,6 +28,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   item.show();
   context.subscriptions.push(item,
     vscode.commands.registerCommand('codewharf.open', openPanel),
+    vscode.commands.registerCommand('codewharf.openProject', () => guard(quickOpen)),
     vscode.commands.registerCommand('codewharf.fetchAll', () => guard(fetchAll)),
     vscode.commands.registerCommand('codewharf.importFromMac', () => guard(importFromMac)),
     vscode.commands.registerCommand('codewharf.newGroup', () => guard(newGroup)),
@@ -196,12 +197,37 @@ async function pullProject(id: string): Promise<void> {
       } },
       { label: p.hidden ? 'Unhide' : 'Hide',
         run: () => mutate(l => { const q = L.findProject(l, id); if (q) { if (q.hidden) delete q.hidden; else q.hidden = true; } }) });
+    items.push(
+      { label: 'Open in Terminal', run: async () => {
+        if (!existsSync(p.path)) throw new Error(`Folder not found: ${p.path}`);
+        vscode.window.createTerminal({ cwd: p.path, name: L.projectName(p) }).show();
+      } },
+      { label: process.platform === 'darwin' ? 'Reveal in Finder' : 'Reveal in File Explorer',
+        run: async () => { await vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(p.path)); } });
     if (status.has(id)) items.push({ label: 'Pull', run: () => pullProject(id) });
     items.push({ label: 'Remove from CodeWharf', run: () => mutate(l => L.removeProject(l, id)) });
     const pick = await vscode.window.showQuickPick(items, { title: L.projectName(p), placeHolder: p.path });
     await pick?.run();
   }
   
+  /** Searchable list of all projects: favorites first, then most recently opened. */
+  async function quickOpen(): Promise<void> {
+    lib = await loadLibrary(file);
+    const t = (s?: string) => (s ? Date.parse(s) || 0 : 0);
+    const items = L.allProjects(lib)
+      .sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite) || t(b.lastOpened) - t(a.lastOpened))
+      .map(p => {
+        const g = L.groupOf(lib, p.id), st = status.get(p.id);
+        return { id: p.id, label: `${p.isFavorite ? '$(star-full) ' : ''}${L.projectName(p)}`,
+          description: [g && L.groupPath(lib, g.id), st?.branch && `$(git-branch) ${st.branch}`].filter(Boolean).join('  '),
+          detail: p.path };
+      });
+    if (items.length === 0) { void vscode.window.showInformationMessage('No projects yet. Add some in the CodeWharf tab.'); return; }
+    const pick = await vscode.window.showQuickPick(items,
+      { title: 'Open Project', placeHolder: 'Search by name, group or path', matchOnDescription: true, matchOnDetail: true });
+    if (pick) await openProject(pick.id, false);
+  }
+
   /** Asks for a group; `exclude` is left out of the list. */
   async function pickGroup(title: string, exclude?: string): Promise<string | undefined> {
     const items = lib.groups.filter(g => g.id !== exclude)
@@ -295,7 +321,7 @@ async function pullProject(id: string): Promise<void> {
     await git.pool(projects, 6, async p => {
       const info = await git.lastCommit(p.path);
       if (!info) { status.delete(p.id); return; }
-      status.set(p.id, { ...info, behind: await git.behind(p.path) });
+      status.set(p.id, { ...info, ...(await git.branchStatus(p.path) ?? { dirty: false }) });
       if (p.lastCommit !== iso(info.date)) dates.set(p.id, iso(info.date));
     });
     if (dates.size === 0) return render();

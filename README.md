@@ -22,9 +22,10 @@ On macOS you can instead run **CodeWharf: Import Library from macOS App** to tak
 
 ### Projects at a glance
 - **Favorites** on top, then your **groups, nested as deep as you like** (e.g. `Work/Client/Team`, `Private`). Collapsed groups show how many projects they contain.
-- **Project tiles** with a coloured **type icon** (TypeScript, JavaScript, Java, Swift, Rust, Go, Elixir, Godot, C#, Python, PHP, Ruby, plain folder), the name, the **last commit** (relative time · short hash · message) and **↓N** when the remote has new commits.
+- **Project tiles** with a coloured **type icon** (TypeScript, JavaScript, Java, Swift, Rust, Go, Elixir, Godot, C#, Python, PHP, Ruby, plain folder), the name, the **current branch** with a **●** for uncommitted changes, the **last commit** (relative time · short hash · message), **↑N** for local commits not pushed yet and **↓N** when the remote has new commits.
 
 ### Open
+- **Search**: **CodeWharf: Open Project…** lists all projects in the Command Palette, favorites and recently opened first; type to filter by name, group or path. Bind it to a key in *Keyboard Shortcuts* to open projects without the tab.
 - **One click opens the project**: in this window if it has no folder open, otherwise in a new window (`codewharf.openInNewWindow`).
 - **Start page**: the tab opens by itself in new empty windows (no folder, no open files) (`codewharf.openOnStartup`).
 
@@ -35,7 +36,7 @@ On macOS you can instead run **CodeWharf: Import Library from macOS App** to tak
 
 ### Organize
 - **Groups**: new group and subgroup, rename, delete (folders on disk are never touched), collapse (saved).
-- **Projects**: add several folders at once, with a **repo search up to 4 levels deep** for folders that are not repos (repos already added are left out); rename (empty = folder name), favorite, move earlier/later, move to another group, remove.
+- **Projects**: add several folders at once, with a **repo search up to 4 levels deep** for folders that are not repos (repos already added are left out); rename (empty = folder name), favorite, open in a terminal, reveal in Finder/Explorer, move earlier/later, move to another group, remove.
 - **Hide** groups and projects you rarely need; **Hidden** in the toolbar shows them dimmed, so you can unhide them.
 - **Sort** each group and Favorites by name, recently opened, recently updated (last commit), type, or your own order. Subgroups follow their parent's sort, using the newest project inside them.
 
@@ -51,6 +52,7 @@ The **⋯** button on a tile or a group header opens all its actions.
 | Command | What it does |
 |---|---|
 | **CodeWharf: Open Project Launcher** | Opens the CodeWharf tab (also the **CodeWharf** item in the status bar). |
+| **CodeWharf: Open Project…** | Searchable list of all projects; Enter opens the selected one. |
 | **CodeWharf: New Group…** | Asks for a name and adds a top-level group. |
 | **CodeWharf: Add Projects…** | Picks folders and the group to add them to. |
 | **CodeWharf: Fetch All Projects** | Runs `git fetch` in every project and updates ↓N. |

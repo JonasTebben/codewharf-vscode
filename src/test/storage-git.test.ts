@@ -71,3 +71,11 @@ test('pool: respects the limit and runs everything', async () => {
   assert.equal(max, 3);
   assert.equal(done.length, 10);
 });
+
+test('parseStatus', () => {
+  assert.deepEqual(git.parseStatus('# branch.oid abc\n# branch.head main\n# branch.upstream origin/main\n# branch.ab +2 -3\n'),
+    { dirty: false, branch: 'main', ahead: 2, behind: 3 });
+  assert.deepEqual(git.parseStatus('# branch.oid abc\n# branch.head feature/x\n1 .M N... 100644 100644 100644 a b src/x.ts\n'),
+    { dirty: true, branch: 'feature/x' });
+  assert.deepEqual(git.parseStatus('# branch.oid abc\n# branch.head (detached)\n? new.txt\n'), { dirty: true });
+});

@@ -34,11 +34,26 @@ export async function lastCommit(path: string): Promise<GitInfo | undefined> {
   return r.status === 0 ? parseLog(r.output) : undefined;
 }
 
-/** Commits on the upstream branch that are not local yet; undefined without an upstream. */
-export async function behind(path: string): Promise<number | undefined> {
-  const r = await run(['rev-list', '--count', 'HEAD..@{u}'], path);
-  const n = Number(r.output);
-  return r.status === 0 && r.output !== '' && Number.isInteger(n) ? n : undefined;
+export interface BranchInfo { branch?: string; ahead?: number; behind?: number; dirty: boolean }
+
+/** Parses `git status --porcelain=v2 --branch`. branch is undefined when detached; ahead/behind without an upstream. */
+export function parseStatus(output: string): BranchInfo {
+  const out: BranchInfo = { dirty: false };
+  for (const line of output.split('\n')) {
+    if (line.startsWith('# branch.head ')) { const b = line.slice(14).trim(); if (b !== '(detached)') out.branch = b; }
+    else if (line.startsWith('# branch.ab ')) {
+      const m = /^\+(\d+) -(\d+)$/.exec(line.slice(12).trim());
+      if (m) { out.ahead = Number(m[1]); out.behind = Number(m[2]); }
+    } else if (line.trim() && !line.startsWith('#')) out.dirty = true;
+  }
+  return out;
+}
+
+/** Branch, ↑/↓ against the upstream (no network) and uncommitted changes; undefined when git fails. */
+export async function branchStatus(path: string): Promise<BranchInfo | undefined> {
+  // --no-optional-locks: don't take index.lock while an open editor runs git in the same repo
+  const r = await run(['--no-optional-locks', 'status', '--porcelain=v2', '--branch'], path);
+  return r.status === 0 ? parseStatus(r.output) : undefined;
 }
 
 async function mustSucceed(args: string[], path: string): Promise<void> {

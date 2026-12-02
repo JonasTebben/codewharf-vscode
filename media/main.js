@@ -58,7 +58,8 @@ function ago(/** @type {number} */ sec) {
 
 function tile(/** @type {any} */ p, /** @type {string} */ section) {
   const k = `${section}:${p.id}`, g = p.git;
-  const state = [p.favorite && 'favorite', p.hidden && 'hidden', g?.behind && `${g.behind} commits behind`].filter(Boolean).join(', ');
+  const state = [p.favorite && 'favorite', p.hidden && 'hidden', g?.branch && `on ${g.branch}`, g?.dirty && 'uncommitted changes',
+    g?.ahead && `${g.ahead} commits not pushed`, g?.behind && `${g.behind} commits behind`].filter(Boolean).join(', ');
   return el('li', { class: 'tile' + (p.hidden ? ' is-hidden' : '') },
     el('button', {
       class: 'open', 'data-key': `open:${k}`, title: `${p.path}\nCmd/Ctrl+click: open in a new window`,
@@ -70,8 +71,12 @@ function tile(/** @type {any} */ p, /** @type {string} */ section) {
       p.favorite ? icon('star', 'star') : null),
     el('span', { class: 'name', text: p.name })),
     g ? el('div', { class: 'commit', title: `${g.hash} · ${g.subject}` },
+      g.branch || g.dirty ? el('div', { class: 'branch' },
+        g.dirty ? el('span', { class: 'dirty', title: 'Uncommitted changes', text: '●' }) : null,
+        g.branch ? el('span', { class: 'branch-name', title: `Branch ${g.branch}`, text: g.branch }) : null) : null,
       el('div', { class: 'when' },
         el('span', { text: ago(g.date) }), el('span', { class: 'dot', text: '·' }), el('code', { text: g.hash }),
+        g.ahead ? el('span', { class: 'ahead', title: `${g.ahead} local commit(s) not pushed yet`, text: `↑${g.ahead}` }) : null,
         g.behind ? el('span', { class: 'behind', title: `${g.behind} new commit(s) on the remote`, text: `↓${g.behind}` }) : null),
       el('div', { class: 'subject', text: g.subject }))
       : el('div', { class: 'commit muted', text: 'No git history' }),
