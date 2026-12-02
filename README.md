@@ -8,7 +8,7 @@ This is the VS Code version of [CodeWharf](https://github.com/JonasTebben/codewh
 
 ## Install
 
-Download `codewharf-0.2.0.vsix` from the [latest release](https://github.com/JonasTebben/codewharf-vscode/releases/latest), then in VS Code run **Extensions: Install from VSIX…** and pick the file (or `code --install-extension codewharf-0.2.0.vsix`).
+Download `codewharf-0.3.0.vsix` from the [latest release](https://github.com/JonasTebben/codewharf-vscode/releases/latest), then in VS Code run **Extensions: Install from VSIX…** and pick the file (or `code --install-extension codewharf-0.3.0.vsix`).
 
 ## Getting started
 

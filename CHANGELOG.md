@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- New command **CodeWharf: Open Project…**: search all projects by name, group or path and open one without the tab. Favorites and recently opened come first; bind it to a key for quick access.
+- Tiles show the current branch, a ● for uncommitted changes and ↑N for local commits that are not pushed yet.
+- Project menu: **Open in Terminal** and **Reveal in Finder/Explorer**.
+- The start page no longer opens in windows that already have files open.
+- Fetch never opens Git Credential Manager sign-in dialogs; it fails with a message instead.
+
 ## 0.2.0
 
 - New setting `codewharf.tileSize` (`tiny`, `small`, `medium`, `large`) to make tiles and type icons smaller or larger.

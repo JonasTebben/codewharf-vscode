@@ -2,7 +2,7 @@
   "name": "codewharf",
   "displayName": "CodeWharf",
   "description": "All your local projects in one VS Code tab: nested groups, favorites, git status, one-click pull and open.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "JonasTebben",
   "license": "MIT",
   "icon": "icon.png",
