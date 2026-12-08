@@ -79,3 +79,32 @@ test('parseStatus', () => {
     { dirty: true, branch: 'feature/x' });
   assert.deepEqual(git.parseStatus('# branch.oid abc\n# branch.head (detached)\n? new.txt\n'), { dirty: true });
 });
+
+test('pull: no upstream and a deleted upstream branch are not errors, real failures are', async () => {
+  const repo = tmp(), clone = repo + '-clone';
+  const ok = async (args: string[], cwd: string) => { const r = await git.run(args, cwd); assert.equal(r.status, 0, r.output); };
+  await ok(['init', '-q'], repo);
+  await ok(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'init'], repo);
+  await git.pull(repo, false); // no upstream
+  await ok(['branch', 'gone'], repo);
+  await ok(['clone', '-q', '-b', 'gone', repo, clone], repo);
+  await ok(['branch', '-D', 'gone'], repo);
+  await git.pull(clone, false); // upstream branch deleted on the remote
+  await git.pull(clone, true);
+  const dirty = repo + '-dirty', commit = ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q'];
+  writeFileSync(join(repo, 'README.md'), 'first');
+  await ok(['add', 'README.md'], repo);
+  await ok([...commit, '-m', 'first'], repo);
+  await ok(['clone', '-q', repo, dirty], repo);
+  await ok([...commit, '--allow-empty', '-m', 'second'], repo);
+  writeFileSync(join(dirty, 'README.md'), 'local');
+  await git.pull(dirty, true); // uncommitted changes: stashed and reapplied
+  assert.equal((await git.lastCommit(dirty))?.subject, 'second');
+  assert.equal(readFileSync(join(dirty, 'README.md'), 'utf8'), 'local');
+  writeFileSync(join(repo, 'README.md'), 'remote');
+  await ok([...commit, '-am', 'third'], repo);
+  await assert.rejects(git.pull(dirty, true)); // conflicting autostash must throw
+  assert.match((await git.run(['stash', 'list'], dirty)).output, /autostash/); // local change kept in the stash
+  await ok(['remote', 'set-url', 'origin', clone + '-missing'], clone);
+  await assert.rejects(git.pull(clone, false));
+});

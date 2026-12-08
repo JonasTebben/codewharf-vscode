@@ -2,7 +2,7 @@
   "name": "codewharf",
   "displayName": "CodeWharf",
   "description": "All your local projects in one VS Code tab: nested groups, favorites, git status, one-click pull and open.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "JonasTebben",
   "license": "MIT",
   "icon": "icon.png",
@@ -121,7 +121,7 @@
         "codewharf.pullRebase": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "How the **Pull** button updates a project. Off: `git pull --ff-only`, which never creates merge commits and stops if the branches diverged. On: `git pull --rebase`, which replays your local commits on top of the remote ones.",
+          "markdownDescription": "How the **Pull** button updates a project. Off: `git pull --ff-only`, which never creates merge commits and stops if the branches diverged. On: `git pull --rebase`, which replays your local commits on top of the remote ones and stashes uncommitted changes while it runs.",
           "order": 3
         },
         "codewharf.tileSize": {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- **Pull** no longer fails when a branch has no upstream or its upstream branch was deleted on the remote (merged pull request); there is simply nothing to pull.
+- **Pull** with `codewharf.pullRebase` stashes uncommitted changes and reapplies them afterwards instead of refusing to start. If they do not reapply cleanly, CodeWharf says so and they stay in the stash.
+
 ## 0.3.0
 
 - New command **CodeWharf: Open Project…**: search all projects by name, group or path and open one without the tab. Favorites and recently opened come first; bind it to a key for quick access.
